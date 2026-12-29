@@ -4,7 +4,11 @@
 
 A 3D Christmas gift site in raw WebGL2, with no framework and no build step. Open `index.html` and play.
 
-![圣诞树](docs/tree.jpg)
+**[▶ 在线预览 · Live demo](https://hailinyz.github.io/christmas-snow-night/)**
+
+[![圣诞树](docs/tree.jpg)](https://hailinyz.github.io/christmas-snow-night/)
+
+第一次打开要下载约 10 MB，请等十几秒。
 
 ## 打开
 
