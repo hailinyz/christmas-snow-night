@@ -1,0 +1,21 @@
+{
+  "name": "christmas-door",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node build.mjs" },
+  // run_worker_first：每个文件都要先经过看门人，不能直接拿
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.jpg"], "fallthrough": false }
+  ],
+  "durable_objects": { "bindings": [{ "name": "KEEPER", "class_name": "Doorkeeper" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Doorkeeper"] }],
+  // 想让所有人重新登录：把 LOGOUT 的数字加 1，再发布一次
+  "vars": { "LOGOUT": "1" },
+  // 只用这一个网址，不开别的入口
+  "routes": [{ "pattern": "christmas.example.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

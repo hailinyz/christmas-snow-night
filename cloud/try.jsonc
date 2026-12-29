@@ -1,0 +1,18 @@
+// 只用来在自己电脑上试：wrangler dev -c try.jsonc 。不要发布这个
+{
+  "name": "christmas-try",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node build.mjs" },
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.jpg"], "fallthrough": false }
+  ],
+  "durable_objects": { "bindings": [{ "name": "KEEPER", "class_name": "Doorkeeper" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Doorkeeper"] }],
+  "vars": { "LOGOUT": "1", "TRY": "1" },
+  "workers_dev": false,
+  "preview_urls": false
+}

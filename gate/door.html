@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1c">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>A Little Key</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l3.6 10.4L30 16l-10.4 3.6L16 30l-3.6-10.4L2 16l10.4-3.6z' fill='%23ffce7a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/door/door.css?v=32" nonce="%NONCE%">
+<style nonce="%NONCE%">
+:root { --ink: #2b3a33; --soft: #55645b; --berry: #8c1a31; --green: #1c5a41; --brass: #b98f45; --ui: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+@view-transition { navigation: auto; } html, body { height: 100%; } body { overflow: hidden; background: #070b16; color: var(--ink); font-family: var(--ui); -webkit-tap-highlight-color: transparent; }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; background: #070b16; z-index: 1; }
+/* 信卡：放在门的旁边，不挡住门 */
+#front { position: fixed; z-index: 30; inset: 0 0 0 auto; width: 58vw; display: grid; place-items: center; padding: max(18px, env(safe-area-inset-top)) 24px max(18px, env(safe-area-inset-bottom)); overflow: auto; pointer-events: none; }
+#plate { pointer-events: auto; position: relative; width: min(430px, 100%); padding: 58px clamp(22px, 5vw, 42px) 26px; text-align: center; background: radial-gradient(ellipse 120% 80% at 50% 0, #fffdf6, #f7edd8 60%, #efe0c2); border-radius: 6px; box-shadow: 0 0 0 1px rgb(120 84 30 / .55), inset 0 0 0 9px #fdf7ea, inset 0 0 0 10px var(--brass), inset 0 0 0 13px #fdf7ea, inset 0 0 0 14px rgb(185 143 69 / .45), 0 30px 70px rgb(4 6 14 / .62), 0 6px 18px rgb(4 6 14 / .45); opacity: 0; transform: translateY(26px); }
+.on #plate { opacity: 1; transform: none; transition: opacity .9s .7s, transform 1.1s .7s cubic-bezier(.16, .8, .3, 1); }
+#seal { position: absolute; left: 50%; top: -36px; width: 84px; height: 84px; margin-left: -42px; filter: drop-shadow(0 7px 8px rgb(40 6 12 / .45)); }
+.holly { position: absolute; width: 58px; height: 58px; bottom: 5px; } .holly.a { left: 6px; } .holly.b { right: 6px; transform: scaleX(-1); }
+h1 { font: italic 400 33px/1.2 "Snell Roundhand", "Apple Chancery", "Segoe Script", Georgia, serif; color: var(--berry); white-space: nowrap; }
+#line { margin: 10px 0 20px; font-size: 15px; line-height: 1.75; color: var(--soft); text-wrap: balance; }
+form { display: grid; gap: 14px; } [hidden] { display: none !important; }
+label { display: grid; gap: 6px; text-align: left; font-size: 14px; color: var(--soft); }
+input { font: 17px var(--ui); color: #1f2f27; background: #fffefa; border: 1px solid #b9a274; border-radius: 4px; min-height: 50px; padding: 0 14px; width: 100%; outline: none; }
+input:focus-visible { border-color: var(--green); box-shadow: 0 0 0 3px rgb(28 90 65 / .22); }
+button { font: 600 16px var(--ui); min-height: 50px; border: 0; border-radius: 4px; cursor: pointer; } button:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.go { color: #fff8ea; background: linear-gradient(180deg, #b8304a, #8c1a31); box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), inset 0 0 0 1px rgb(90 10 26 / .5), 0 8px 18px rgb(120 20 40 / .30); transition: filter .2s; } .go:hover { filter: brightness(1.1); } .go:disabled { filter: saturate(.4); cursor: default; }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; } .quiet { background: none; color: var(--green); font-weight: 500; font-size: 15px; min-height: 44px; padding: 0 10px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #b9a274; } .quiet:disabled { color: #66716a; text-decoration: none; cursor: default; }
+/* 六颗圣诞球：真正的输入框盖在上面，看不见 */
+#balls { position: relative; height: 92px; margin-top: -4px; } #balls svg { width: 100%; height: 100%; overflow: visible; display: block; }
+#code { position: absolute; inset: 0; height: 100%; opacity: 0; font-size: 20px; cursor: pointer; }
+.ball { transform-box: fill-box; transform-origin: 50% 0; } .ball .off { opacity: 1; transition: opacity .35s; } .ball .halo { opacity: 0; transition: opacity .4s; }
+.ball text { font: 600 21px Georgia, serif; fill: #fffaf0; text-anchor: middle; } .ball.on .off { opacity: 0; } .ball.on .halo { opacity: .9; } .ball.on { animation: swing .8s ease-out; }
+#code:focus-visible ~ svg .ball.next .rim { stroke: var(--green); stroke-width: 3; }
+@keyframes swing { 25% { transform: rotate(9deg); } 55% { transform: rotate(-5deg); } 80% { transform: rotate(2deg); } }
+#plate.no { animation: no .5s; } @keyframes no { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+#say { min-height: 24px; margin-top: 10px; font-size: 14px; line-height: 1.7; color: var(--berry); text-wrap: balance; } #say.calm { color: var(--soft); }
+@media (max-aspect-ratio: 85/100) { #front { inset: auto 0 0 0; width: auto; padding-top: 50px; max-height: 100%; } #plate { padding: 50px 24px 20px; } h1 { font-size: 28px; } #line { margin: 6px 0 14px; } #seal { width: 72px; height: 72px; margin-left: -36px; top: -32px; } .holly { width: 44px; height: 44px; } }
+@media (max-height: 560px) { #plate { padding: 26px 34px 14px; } #seal { display: none; } #line { margin: 4px 0 10px; } }
+</style>
+</head>
+<body>
+<main id="front"><section id="plate">
+  <svg id="seal" viewBox="-50 -50 100 100" aria-hidden="true"><defs><radialGradient id="wx" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#e2566c"/><stop offset=".45" stop-color="#a81d35"/><stop offset="1" stop-color="#5f0b1c"/></radialGradient></defs><path d="M-3-44C12-49 27-40 34-30c9 9 13 20 8 33 3 14-7 27-19 33C10 46-8 46-20 39c-15-4-24-18-23-32-5-15 2-28 13-36C-22-40-13-42-3-44z" fill="url(#wx)"/><circle r="29" fill="none" stroke="#6b0e20" stroke-width="2.4"/><circle r="29" cy="1.4" fill="none" stroke="#ee8a99" stroke-opacity=".5" stroke-width="1"/><g id="fl" stroke="#f9d9a6" stroke-width="2.6" stroke-linecap="round" fill="none"></g></svg>
+  <svg class="holly a" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52c2-12 0-14 6-20-1-6 3-9 2-16 7 1 9 6 14 6-1 7 1 9-3 14 1 6-4 7-5 12-6-1-8 4-14 4z" fill="#1f6a48"/><path d="M8 52c12-2 14 0 20-6 6 1 9-3 16-2-1-7-6-9-6-14-7 1-9-1-14 3-6-1-7 4-12 5 1 6-4 8-4 14z" fill="#2b8059"/><g fill="#b9223d"><circle cx="13" cy="47" r="5"/><circle cx="21" cy="49" r="4.4"/><circle cx="12" cy="39" r="4.4"/></g></svg><svg class="holly b" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 52c2-12 0-14 6-20-1-6 3-9 2-16 7 1 9 6 14 6-1 7 1 9-3 14 1 6-4 7-5 12-6-1-8 4-14 4z" fill="#1f6a48"/><path d="M8 52c12-2 14 0 20-6 6 1 9-3 16-2-1-7-6-9-6-14-7 1-9-1-14 3-6-1-7 4-12 5 1 6-4 8-4 14z" fill="#2b8059"/><g fill="#b9223d"><circle cx="13" cy="47" r="5"/><circle cx="21" cy="49" r="4.4"/><circle cx="12" cy="39" r="4.4"/></g></svg>
+  <h1 lang="en">A little key for you</h1>
+  <p id="line">雪夜里有一扇门，只为一个人打开。</p>
+  <form id="f1"><label>你的 QQ 邮箱<input id="mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100" required></label><button class="go" id="send">把钥匙寄给我</button></form>
+  <form id="f2" hidden><div id="balls"><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" aria-label="六位验证码"><svg viewBox="0 0 360 92" aria-hidden="true"></svg></div><div class="row"><button class="quiet" id="again" type="button">再寄一次</button><button class="quiet" id="back" type="button">换一个邮箱</button></div></form>
+  <p id="say" role="status" aria-live="polite"></p>
+</section></main>
+<script src="/door/door.js?v=32" nonce="%NONCE%"></script>
+<script nonce="%NONCE%">
+'use strict';
+const $ = i => document.getElementById(i), NS = 'http://www.w3.org/2000/svg', el = (p, n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
+const door = window.PORCH({ base: '/door/', side: true }); door.light(.12); door.ready.then(() => document.body.classList.add('on'));
+{ let d = ''; for (let i = 0; i < 6; i++) { const c = Math.cos(i * Math.PI / 3 + Math.PI / 6), s = Math.sin(i * Math.PI / 3 + Math.PI / 6), at = (r, q) => `${(c * r - s * q).toFixed(1)} ${(s * r + c * q).toFixed(1)}`; d += `M0 0L${at(21, 0)}M${at(11, 0)}L${at(16, 5)}M${at(11, 0)}L${at(16, -5)}`; } el($('fl'), 'path', { d }); }
+// 六颗球
+const balls = []; { const s = document.querySelector('#balls svg'), C = [['#ff9aa6', '#b9223d', '#5a0c1c'], ['#9fdcb6', '#1f6a48', '#0a2c1d'], ['#fff0c4', '#cf9f45', '#6d4a14']], D = el(s, 'defs', {}); { const g = el(D, 'radialGradient', { id: 'gl' }); [['0', '#fffbe8', 1], ['.25', '#ffd98a', 1], ['1', '#ffb84a', 0]].forEach(([o, c, a]) => el(g, 'stop', { offset: o, 'stop-color': c, 'stop-opacity': a })); } C.forEach((c, i) => { const g = el(D, 'radialGradient', { id: 'b' + i, cx: .35, cy: .28, r: .85 }); c.forEach((k, j) => el(g, 'stop', { offset: [0, .42, 1][j], 'stop-color': k })); }); const y = x => 8 + 15 * Math.sin(x / 360 * Math.PI); let d = 'M0 8'; for (let x = 0; x <= 360; x += 12) d += `L${x} ${y(x).toFixed(1)}`; el(s, 'path', { d, fill: 'none', stroke: '#b98f45', 'stroke-width': 2 });
+  for (let i = 0; i < 6; i++) { const x = 30 + i * 60, t = y(x), g = el(s, 'g', { class: 'ball' }); el(g, 'circle', { class: 'halo', cx: x, cy: t + 40, r: 34, fill: 'url(#gl)' }); el(g, 'path', { d: `M${x} ${t}v13`, stroke: '#b98f45', 'stroke-width': 1.6 }); el(g, 'rect', { x: x - 5, y: t + 11, width: 10, height: 8, rx: 2, fill: '#cf9f45' }); el(g, 'circle', { cx: x, cy: t + 40, r: 22, fill: `url(#b${i % 3})` }); el(g, 'circle', { class: 'off', cx: x, cy: t + 40, r: 22, fill: '#e9dfc8' }); el(g, 'circle', { class: 'rim', cx: x, cy: t + 40, r: 22, fill: 'none', stroke: '#b98f45', 'stroke-width': 1.3 }); el(g, 'ellipse', { cx: x - 8, cy: t + 30, rx: 5, ry: 3, fill: '#fff', opacity: .6 }); const n = el(g, 'text', { x, y: t + 47.5 }); balls.push([g, n]); } }
+const code = $('code'); let had = 0; const paint = () => { const v = code.value; balls.forEach(([g, n], i) => { g.classList.toggle('on', i < v.length); g.classList.toggle('next', i === Math.min(5, v.length)); n.textContent = v[i] || ''; }); door.light(.12 + v.length * .11, v.length > had ? v.length - 1 : -1); had = v.length; };
+const say = (t, calm) => { $('say').textContent = t; $('say').className = calm ? 'calm' : ''; }, shake = () => { $('plate').classList.remove('no'); void $('plate').offsetWidth; $('plate').classList.add('no'); };
+const post = async (p, b) => { try { const r = await fetch('/door/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), credentials: 'same-origin' }); return { ok: r.ok, ...(await r.json()) }; } catch { return { ok: false, error: 'net' }; } };
+const WORDS = { mail: '这个邮箱好像写错了，请再看一眼。', wait: '钥匙刚刚寄出，请过一分钟再试。', busy: '试的次数太多了，请过一个小时再来。', old: '这把钥匙已经失效了，请再寄一次。', net: '网络断开了，请检查后再试。' }, word = e => WORDS[e] || '门没有打开，请过一会儿再试。';
+let tick = 0, busy = false;
+function wait(n) { clearInterval(tick); const b = $('again'), f = () => { b.disabled = n > 0; b.textContent = n > 0 ? `${n} 秒后可以再寄` : '再寄一次'; if (n-- <= 0) clearInterval(tick); }; f(); tick = setInterval(f, 1000); }
+async function send() { if (busy) return; busy = true; $('send').disabled = true; $('again').disabled = true; say(''); const r = await post('ask', { mail: $('mail').value }); busy = false; $('send').disabled = false; if (!r.ok && !(r.error === 'wait' && $('f2').hidden)) { say(word(r.error)); if ($('f1').hidden) $('again').disabled = false; else shake(); return; }
+  $('f1').hidden = true; $('f2').hidden = false; $('line').textContent = '如果邮箱没有写错，钥匙已经在路上了。把六个数字挂上去，门就会打开。'; code.value = ''; paint(); code.focus(); wait(r.wait || 60); say(r.ok ? '没有收到？看看垃圾邮件。' : '钥匙刚刚寄出，用最新那封信里的数字。', true); }
+$('f1').onsubmit = e => { e.preventDefault(); send(); }; $('again').onclick = send; $('f2').onsubmit = e => e.preventDefault();
+$('back').onclick = () => { clearInterval(tick); $('f2').hidden = true; $('f1').hidden = false; say(''); code.value = ''; paint(); $('line').textContent = '雪夜里有一扇门，只为一个人打开。'; $('mail').focus(); };
+code.oninput = async () => { code.value = code.value.normalize('NFKC').replace(/\D/g, '').slice(0, 6); paint(); if (code.value.length < 6 || busy) return; busy = true; code.readOnly = true; const r = await post('open', { code: code.value }); if (r.ok) return enter(); busy = false; code.readOnly = false; say(r.error === 'code' ? `数字不对，还可以试 ${r.left} 次。` : word(r.error)); shake(); code.value = ''; paint(); code.focus(); };
+/* 验证码对了：卡片变成钥匙，飞去开门；同时在门后面准备圣诞世界，门开时它已经在动 */
+/* 手机：钥匙飞的时候，先把里面的东西拿到手，换页时就不用等 */
+async function fetchAll() { try { const t = await (await fetch('/index.html')).text(), K = /<script id="packs"[^>]*>([^<]+)/.exec(t), L = K ? ['code', 'low'].flatMap(k => JSON.parse(K[1])[k].chunks.map(c => 'pack/' + c[0])).concat(['style.css', 'ui.css']) : [...t.matchAll(/<(?:script[^>]* src|link rel="stylesheet"[^>]* href)="([\w./-]+)"/g)].map(m => m[1]); await Promise.all([0, 1, 2, 3, 4].map(async () => { while (L.length) await fetch('/' + L.shift()).then(r => r.blob()).catch(() => 0); })); } catch { } }
+async function enter() {
+  code.blur(); say(''); clearInterval(tick); const mob = matchMedia('(pointer: coarse)').matches;
+  const f = mob ? null : document.createElement('iframe'); if (f) { f.id = 'world'; f.title = 'Merry Christmas'; f.allow = 'camera; fullscreen; autoplay'; f.src = '/index.html?inside'; document.body.prepend(f); }
+  const got = mob && fetchAll(); await new Promise(r => setTimeout(r, 520)); const b = $('plate').getBoundingClientRect(), c = [b.left + b.width / 2, b.top + b.height * .45]; $('plate').animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.03)', opacity: 1, offset: .25 }, { transform: 'scale(.10)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).finished.then(() => $('front').remove());
+  await new Promise(r => setTimeout(r, 430)); await door.unlock(c); if (mob) { door.waiting(true); await Promise.race([got, new Promise(r => setTimeout(r, 6000))]); try { sessionStorage.setItem('christmas-key', '1'); } catch { } return location.replace('/'); } door.waiting(true); const t = Date.now(); let go; for (;;) { let d; try { d = f.contentDocument; } catch { } go = d && d.getElementById('begin'); if (go && d.body.classList.contains('loaded')) break; if (Date.now() - t > 45000 || go && go.hidden) return location.replace('/'); await new Promise(r => setTimeout(r, 80)); }
+  document.title = f.contentDocument.title; await door.open(f, () => go.click(), true); f.focus(); f.contentWindow.focus();
+}
+try { sessionStorage.removeItem('christmas-key'); } catch { } paint(); if (matchMedia('(hover: hover)').matches) $('mail').focus();
+</script>
+</body>
+</html>

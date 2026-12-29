@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+cloud/site/
+.dev.vars
+.env
+gate/secret.env
+gate/data.json
+gate/try-data.json
